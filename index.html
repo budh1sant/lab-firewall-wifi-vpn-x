@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Lab Keamanan Jaringan — Firewall, Wi-Fi, VPN | Kelas X SMK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8; --panel:#ffffff; --panel2:#e6eef7; --ink:#10233b; --muted:#4d637e;
+  --line:#c9d8e8; --navy:#0b2a4a; --cyan:#0284c7; --cyan-soft:#e0f2fe;
+  --lime:#4d7c0f; --lime-soft:#ecfccb; --orange:#c2410c; --orange-soft:#ffedd5;
+  --red:#b91c1c; --red-soft:#fee2e2; --violet:#6d28d9; --violet-soft:#ede9fe;
+  --term:#0b1d33; --term-ink:#a5f3fc; --shadow:0 10px 28px rgba(11,42,74,.13);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#081627; --panel:#0e243d; --panel2:#12304f; --ink:#eaf4ff; --muted:#a9c2da;
+    --line:#24476a; --navy:#dbeafe; --cyan:#38bdf8; --cyan-soft:#0c3552;
+    --lime:#a3e635; --lime-soft:#263b0c; --orange:#fb923c; --orange-soft:#432407;
+    --red:#fca5a5; --red-soft:#450a0a; --violet:#c4b5fd; --violet-soft:#2e1065;
+    --term:#04101f; --term-ink:#a5f3fc; --shadow:0 10px 28px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit}
+button{cursor:pointer;min-height:42px}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 64px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:var(--panel);border-bottom:2px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none}
+.nav-in::-webkit-scrollbar{display:none}
+.brand{font-weight:800;white-space:nowrap;margin-right:6px;color:var(--navy)}
+.brand span{color:var(--cyan)}
+.navbtn{flex:0 0 auto;border:2px solid transparent;background:transparent;color:var(--muted);font-weight:700;padding:8px 14px;border-radius:999px}
+.navbtn.active{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.navbtn.active{color:#081627}}
+.scorepill{margin-left:auto;flex:0 0 auto;background:var(--lime-soft);color:var(--lime);font-weight:800;border-radius:999px;padding:7px 14px;font-size:.9rem;white-space:nowrap}
+
+/* hero */
+.hero{margin-top:22px;background:var(--panel);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr}
+.hero-copy{padding:34px 32px}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:.8rem;font-weight:700;letter-spacing:.06em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(1.9rem,4.6vw,3rem);line-height:1.12;margin:10px 0 12px;color:var(--navy)}
+h1 em{font-style:normal;color:var(--cyan)}
+.lead{color:var(--muted);font-size:1.05rem;margin:0 0 20px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 20px;font-weight:800;background:var(--cyan);color:#fff}
+.btn.secondary{background:var(--panel2);color:var(--navy);border:2px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.hero-art{background:var(--term);padding:22px;display:flex;align-items:center}
+.hero-art svg{width:100%;height:auto;display:block}
+.packet{animation:travel 3.2s linear infinite}
+.packet2{animation:travel 3.2s linear infinite;animation-delay:1.6s}
+@keyframes travel{0%{transform:translateX(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(300px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.packet,.packet2{animation:none}}
+
+.missions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.mission{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;text-align:left;color:var(--ink);width:100%}
+.mission:hover{border-color:var(--cyan)}
+.mission .ic{font-size:1.9rem;line-height:1}
+.mission h3{margin:10px 0 4px;font-size:1.12rem;color:var(--navy)}
+.mission p{margin:0;color:var(--muted);font-size:.94rem}
+.mission .st{margin-top:12px;font-weight:800;font-size:.88rem;color:var(--orange)}
+.mission.done .st{color:var(--lime)}
+
+section.page{display:none;margin-top:26px}
+section.page.active{display:block}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);color:var(--navy);margin:6px 0 8px;line-height:1.2}
+.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+.card h3{margin:0 0 8px;color:var(--navy)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tag{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px}
+.tag.c{background:var(--cyan-soft);color:var(--cyan)} .tag.o{background:var(--orange-soft);color:var(--orange)} .tag.v{background:var(--violet-soft);color:var(--violet)}
+ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:5px 0}
+.analogi{background:var(--panel2);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--navy)}
+.port{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--cyan)}
+.risk{font-weight:800}.risk.hi{color:var(--red)}.risk.lo{color:var(--lime)}.risk.md{color:var(--orange)}
+.callout{border-radius:14px;padding:14px 16px;font-weight:600;margin:14px 0}
+.callout.warn{background:var(--orange-soft);color:var(--orange)}
+.callout.good{background:var(--lime-soft);color:var(--lime)}
+.callout.info{background:var(--cyan-soft);color:var(--cyan)}
+
+/* simulasi */
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.subtab{border:2px solid var(--line);background:var(--panel);color:var(--muted);font-weight:800;border-radius:999px;padding:10px 18px}
+.subtab.active{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.sim{display:none}.sim.active{display:block}
+.scenario{background:var(--term);color:#e0f2fe;border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.scenario .who{font-family:"JetBrains Mono",monospace;color:#7dd3fc;font-size:.8rem;font-weight:700;letter-spacing:.05em}
+.scenario p{margin:6px 0 0}
+.rule{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rule:last-child{border-bottom:0}
+.rule-info{flex:1 1 300px}
+.rule-info b{color:var(--navy)}
+.rule-info small{display:block;color:var(--muted)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;flex:0 0 auto}
+.seg button{border:0;background:var(--panel2);color:var(--muted);font-weight:800;padding:10px 16px;min-width:104px}
+.seg button.on-allow{background:var(--lime);color:#fff}
+.seg button.on-block{background:var(--red);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on-allow{color:#1a2e05}.seg button.on-block{color:#450a0a}}
+.terminal{background:var(--term);color:var(--term-ink);border-radius:14px;padding:16px 18px;font-family:"JetBrains Mono",monospace;font-size:.88rem;line-height:1.75;white-space:pre-wrap;word-break:break-word;min-height:64px;margin-top:14px}
+.terminal .ok{color:#a3e635}.terminal .bad{color:#fca5a5}.terminal .dim{color:#7d9bb8}
+.meter{height:16px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;width:0;background:var(--red);border-radius:999px;transition:width .6s ease,background .6s ease}
+.meter-label{display:flex;justify-content:space-between;font-weight:800;color:var(--navy)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:800;color:var(--navy);margin-bottom:6px}
+.field small{color:var(--muted);display:block;margin-top:4px}
+select,input[type=text]{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);min-height:48px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.switchrow:last-child{border-bottom:0}
+.switchrow b{color:var(--navy)} .switchrow small{display:block;color:var(--muted)}
+.toggle{flex:0 0 auto;width:64px;height:38px;border-radius:999px;border:2px solid var(--line);background:var(--panel2);position:relative;padding:0}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--muted);transition:left .2s,background .2s}
+.toggle[aria-checked=true]{background:var(--lime-soft);border-color:var(--lime)}
+.toggle[aria-checked=true]::after{left:29px;background:var(--lime)}
+.result{margin-top:14px;border-radius:14px;padding:16px;font-weight:700;display:none}
+.result.show{display:block}
+.result.good{background:var(--lime-soft);color:var(--lime)}
+.result.mid{background:var(--orange-soft);color:var(--orange)}
+.result.bad{background:var(--red-soft);color:var(--red)}
+
+/* latihan & kuis */
+.qcard{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.qcard .no{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--cyan)}
+.qcard h3{margin:6px 0 14px;color:var(--navy);font-size:1.05rem;line-height:1.45}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:12px 16px;font-weight:600;width:100%}
+.opt:hover{border-color:var(--cyan)}
+.opt.correct{background:var(--lime-soft);border-color:var(--lime);color:var(--lime)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.opt:disabled{cursor:default;opacity:.92}
+.explain{display:none;margin-top:12px;background:var(--cyan-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.94rem}
+.explain.show{display:block}
+.bigscore{text-align:center;padding:28px 20px}
+.bigscore .num{font-size:3.4rem;font-weight:800;color:var(--navy);line-height:1}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checklist li{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px 14px 52px;position:relative}
+.checklist li::before{content:"✓";position:absolute;left:16px;top:12px;width:26px;height:26px;border-radius:8px;background:var(--lime-soft);color:var(--lime);font-weight:800;display:grid;place-items:center}
+.checklist b{color:var(--navy)}
+footer{color:var(--muted);text-align:center;font-size:.9rem;margin-top:34px}
+@media (max-width:820px){
+  .nav-in{flex-wrap:wrap;overflow-x:visible}
+  .navbtn{padding:7px 11px;font-size:.92rem}
+  .scorepill{margin-left:0}
+  .hero-grid{grid-template-columns:1fr}
+  .hero-copy{padding:26px 22px}
+  .missions,.grid3,.grid2{grid-template-columns:1fr}
+  .seg button{min-width:96px}
+  .rule{align-items:flex-start}
+}
+@media print{nav,.hero-cta,.subtabs{display:none}section.page{display:block}}
+</style>
+</head>
+<body>
+<nav><div class="nav-in">
+  <div class="brand">LAB <span>JARINGAN</span></div>
+  <button class="navbtn active" data-page="beranda">Beranda</button>
+  <button class="navbtn" data-page="materi">Materi</button>
+  <button class="navbtn" data-page="simulasi">Simulasi</button>
+  <button class="navbtn" data-page="latihan">Latihan</button>
+  <button class="navbtn" data-page="kuis">Kuis</button>
+  <button class="navbtn" data-page="checklist">Daftar Periksa</button>
+  <div class="scorepill" id="scorePill">Misi selesai: 0/3</div>
+</div></nav>
+
+<div class="wrap">
+
+<!-- BERANDA -->
+<section class="page active" id="page-beranda">
+  <div class="hero"><div class="hero-grid">
+    <div class="hero-copy">
+      <div class="kicker">Keamanan Siber · Kelas X SMK</div>
+      <h1>Jaga Gerbang <em>Jaringan Sekolah</em></h1>
+      <p class="lead">Server sekolah, Wi-Fi lab, dan HP siswa di kafe — tiga titik yang paling sering diserang. Di lab ini kamu jadi admin jaringannya: atur <b>firewall</b>, amankan <b>Wi-Fi</b>, lalu buktikan gunanya <b>VPN</b>.</p>
+      <div class="hero-cta">
+        <button class="btn" onclick="goPage('simulasi')">Mulai Simulasi →</button>
+        <button class="btn secondary" onclick="goPage('materi')">Baca Materi Dulu</button>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 460 260" role="img" aria-label="Diagram jaringan: internet melewati firewall menuju router Wi-Fi dan laptop">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#38bdf8"/></marker></defs>
+        <line x1="78" y1="130" x2="378" y2="130" stroke="#1e4a73" stroke-width="3"/>
+        <line x1="78" y1="84" x2="378" y2="84" stroke="#a3e635" stroke-width="2.5" stroke-dasharray="8 7"/>
+        <text x="228" y="70" fill="#a3e635" font-size="13" font-family="monospace" text-anchor="middle">terowongan VPN (terenkripsi)</text>
+        <circle class="packet" cx="80" cy="130" r="7" fill="#38bdf8"/>
+        <circle class="packet2" cx="80" cy="84" r="7" fill="#a3e635"/>
+        <g font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle">
+          <circle cx="55" cy="107" r="34" fill="#0c3552" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="55" y="103" fill="#e0f2fe">🌐</text><text x="55" y="124" fill="#e0f2fe" font-size="11">Internet</text>
+          <rect x="168" y="82" width="72" height="96" rx="10" fill="#432407" stroke="#fb923c" stroke-width="2.5"/>
+          <text x="204" y="122" fill="#ffedd5" font-size="20">🧱</text><text x="204" y="148" fill="#ffedd5" font-size="11">FIREWALL</text>
+          <rect x="292" y="88" width="66" height="84" rx="10" fill="#0c3552" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="325" y="126" fill="#e0f2fe" font-size="20">📶</text><text x="325" y="152" fill="#e0f2fe" font-size="11">Wi-Fi Lab</text>
+          <text x="420" y="122" font-size="26">💻</text><text x="420" y="148" fill="#e0f2fe" font-size="11">Siswa</text>
+        </g>
+      </svg>
+    </div>
+  </div></div>
+
+  <div class="missions">
+    <button class="mission" id="mission-fw" onclick="openSim('fw')">
+      <div class="ic">🧱</div><h3>Misi 1 · Firewall</h3>
+      <p>Server sekolahmu semua portnya terbuka! Tutup yang berbahaya, buka yang memang dibutuhkan.</p>
+      <div class="st" id="st-fw">Belum dikerjakan</div>
+    </button>
+    <button class="mission" id="mission-wifi" onclick="openSim('wifi')">
+      <div class="ic">📶</div><h3>Misi 2 · Wi-Fi</h3>
+      <p>Router lab masih pakai setelan pabrik. Atur ulang supaya tetangga sebelah tidak bisa numpang &amp; mengintip.</p>
+      <div class="st" id="st-wifi">Belum dikerjakan</div>
+    </button>
+    <button class="mission" id="mission-vpn" onclick="openSim('vpn')">
+      <div class="ic">🔐</div><h3>Misi 3 · VPN</h3>
+      <p>Login e-learning dari Wi-Fi kafe. Lihat sendiri apa yang bisa diintip orang — lalu nyalakan VPN-nya.</p>
+      <div class="st" id="st-vpn">Belum dikerjakan</div>
+    </button>
+  </div>
+
+  <div class="callout info" style="margin-top:16px">Cara pakai di kelas: kerjakan berurutan Misi 1 → 2 → 3, lalu Latihan dan Kuis. Semua data di lab ini fiktif — jangan pernah memasukkan kata sandi aslimu.</div>
+</section>
+
+<!-- MATERI -->
+<section class="page" id="page-materi">
+  <div class="kicker">Materi</div>
+  <h2>Tiga Penjaga Jaringan</h2>
+  <p class="sub">Firewall menjaga pintu masuk, Wi-Fi yang aman menjaga ruangan, dan VPN menjaga perjalanan data di luar sana. Ketiganya saling melengkapi — tidak ada satu alat yang cukup sendirian.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <span class="tag c">FIREWALL</span>
+      <h3>Satpam di Gerbang</h3>
+      <p>Firewall memeriksa setiap paket data yang mau masuk/keluar berdasarkan <b>aturan (rule)</b>: dari mana, ke port berapa, boleh atau blokir.</p>
+      <ul class="tight">
+        <li><b>Default deny:</b> semua ditolak, kecuali yang jelas diizinkan.</li>
+        <li>Buka port hanya untuk layanan yang benar-benar dipakai.</li>
+        <li>Port remote (SSH, RDP) jangan dibuka ke internet umum.</li>
+      </ul>
+      <div class="analogi">🏫 <b>Analogi:</b> satpam gerbang sekolah — hanya tamu yang ada di daftar yang boleh masuk, sisanya ditolak.</div>
+    </div>
+    <div class="card">
+      <span class="tag o">WI-FI</span>
+      <h3>Kunci Pintu Ruangan</h3>
+      <p>Sinyal Wi-Fi menyebar ke mana-mana, termasuk ke luar pagar. Enkripsi dan kata sandi kuat yang menentukan siapa yang bisa ikut masuk jaringan.</p>
+      <ul class="tight">
+        <li><b>WPA3</b> paling kuat, WPA2 masih layak, WEP &amp; terbuka = berbahaya.</li>
+        <li>Matikan <b>WPS</b> — celah klasik untuk membobol PIN router.</li>
+        <li>Ganti nama SSID &amp; kata sandi bawaan pabrik, update firmware.</li>
+        <li>Jaringan tamu (<i>guest</i>) terpisah dari jaringan utama.</li>
+      </ul>
+      <div class="analogi">🔑 <b>Analogi:</b> gembok lab komputer — gembok murah bisa dibuka pakai jepit rambut, gembok bagus tidak.</div>
+    </div>
+    <div class="card">
+      <span class="tag v">VPN</span>
+      <h3>Terowongan Pribadi</h3>
+      <p>VPN (<i>Virtual Private Network</i>) membungkus data dalam <b>terowongan terenkripsi</b> sampai ke server VPN. Pengintip di Wi-Fi publik hanya melihat data acak.</p>
+      <ul class="tight">
+        <li>Wajib dipertimbangkan di Wi-Fi publik: kafe, bandara, hotel.</li>
+        <li>Protokol modern: <b>WireGuard</b> &amp; <b>OpenVPN</b>. PPTP sudah usang.</li>
+        <li><b>Kill switch</b> memutus internet jika VPN tiba-tiba putus.</li>
+        <li>VPN menyembunyikan isi &amp; tujuan data dari jaringan lokal — bukan membuatmu anonim sepenuhnya.</li>
+      </ul>
+      <div class="analogi">🚇 <b>Analogi:</b> naik kereta bawah tanah pribadi, bukan jalan kaki sambil membawa papan pengumuman.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Peta Port yang Wajib Dikenal</h3>
+    <p style="color:var(--muted);margin-top:0">Port itu seperti nomor pintu layanan di sebuah gedung. Admin jaringan harus tahu pintu mana yang wajar terbuka.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Port</th><th>Layanan</th><th>Kegunaan</th><th>Dari Internet?</th></tr>
+      <tr><td class="port">443</td><td>HTTPS</td><td>Website aman (terenkripsi)</td><td class="risk lo">Boleh dibuka</td></tr>
+      <tr><td class="port">80</td><td>HTTP</td><td>Website lama, tidak terenkripsi</td><td class="risk md">Alihkan ke 443</td></tr>
+      <tr><td class="port">53</td><td>DNS</td><td>Menerjemahkan nama domain</td><td class="risk lo">Keluar: boleh</td></tr>
+      <tr><td class="port">22</td><td>SSH</td><td>Remote server via terminal</td><td class="risk hi">Jangan dibuka umum</td></tr>
+      <tr><td class="port">3389</td><td>RDP</td><td>Remote desktop Windows</td><td class="risk hi">Jangan dibuka umum</td></tr>
+      <tr><td class="port">23</td><td>Telnet</td><td>Remote jadul, teks polos</td><td class="risk hi">Matikan</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="callout warn">Ingat: menyembunyikan nama Wi-Fi (SSID) bukan pengaman sungguhan — alat pemindai tetap bisa melihatnya. Yang benar-benar melindungi adalah enkripsi WPA2/WPA3 + kata sandi kuat.</div>
+  <button class="btn" onclick="goPage('simulasi')">Lanjut ke Simulasi →</button>
+</section>
+
+<!-- SIMULASI -->
+<section class="page" id="page-simulasi">
+  <div class="kicker">Simulasi</div>
+  <h2>Lab Praktik: Kamu Adminnya</h2>
+  <p class="sub">Tiga misi, tiga setelan yang sengaja dibuat berantakan. Perbaiki, uji, dan lihat akibatnya. Salah tidak apa-apa — justru di sini tempatnya salah.</p>
+
+  <div class="subtabs">
+    <button class="subtab active" data-sim="fw" onclick="openSim('fw')">🧱 Misi 1 · Firewall</button>
+    <button class="subtab" data-sim="wifi" onclick="openSim('wifi')">📶 Misi 2 · Wi-Fi</button>
+    <button class="subtab" data-sim="vpn" onclick="openSim('vpn')">🔐 Misi 3 · VPN</button>
+  </div>
+
+  <!-- FIREWALL -->
+  <div class="sim active" id="sim-fw">
+    <div class="scenario">
+      <div class="who">📟 LAPORAN DARI RUANG SERVER</div>
+      <p>Website &amp; e-learning sekolah harus bisa dibuka dari rumah. Tapi semalam ada ribuan percobaan login dari luar negeri. Kondisi awal: <b>semua port terbuka</b>. Atur tiap aturan, lalu tekan <b>Uji Serangan</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Aturan Firewall Server Sekolah</h3>
+      <div id="fwRules"></div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="testFirewall()">▶ Uji Serangan</button>
+        <button class="btn secondary" onclick="resetFirewall()">↺ Kembalikan Berantakan</button>
+      </div>
+      <div class="terminal" id="fwTerm"><span class="dim">Menunggu pengujian… atur aturan di atas, lalu tekan Uji Serangan.</span></div>
+      <div class="result" id="fwResult"></div>
+    </div>
+  </div>
+
+  <!-- WIFI -->
+  <div class="sim" id="sim-wifi">
+    <div class="scenario">
+      <div class="who">📟 LAPORAN DARI LAB KOMPUTER</div>
+      <p>Router Wi-Fi lab baru dipasang teknisi, tapi semua setelannya masih bawaan pabrik. Siswa kelas sebelah mengaku bisa ikut memakai — dan melihat daftar perangkat. Amankan router ini.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Pengaturan Router</h3>
+        <div class="field">
+          <label for="wifiEnc">Enkripsi keamanan</label>
+          <select id="wifiEnc">
+            <option value="open">Terbuka (tanpa kata sandi)</option>
+            <option value="wep">WEP</option>
+            <option value="wpa2" selected>WPA2</option>
+            <option value="wpa3">WPA3</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="wifiPass">Kata sandi Wi-Fi</label>
+          <select id="wifiPass">
+            <option value="weak" selected>12345678</option>
+            <option value="mid">smkhebat2026</option>
+            <option value="strong">Lab-Komputer#Pagi!7Buku</option>
+          </select>
+          <small>Pilih yang paling sulit ditebak — panjang lebih penting daripada rumit.</small>
+        </div>
+        <div class="field">
+          <label for="wifiSsid">Nama jaringan (SSID)</label>
+          <select id="wifiSsid">
+            <option value="default" selected>TP-LINK_8F3A (bawaan pabrik)</option>
+            <option value="custom">LabKomputer-SMK</option>
+            <option value="hidden">Disembunyikan (hidden SSID)</option>
+          </select>
+        </div>
+        <div class="switchrow">
+          <div><b>WPS aktif</b><small>Sambung cepat pakai PIN 8 digit</small></div>
+          <button class="toggle" id="wifiWps" role="switch" aria-checked="true" aria-label="WPS aktif" onclick="flip(this)"></button>
+        </div>
+        <div class="switchrow">
+          <div><b>Jaringan tamu terpisah</b><small>Tamu tidak bisa menjangkau PC lab &amp; printer</small></div>
+          <button class="toggle" id="wifiGuest" role="switch" aria-checked="false" aria-label="Jaringan tamu terpisah" onclick="flip(this)"></button>
+        </div>
+        <div class="switchrow">
+          <div><b>Firmware terbaru</b><small>Perangkat lunak router sudah diperbarui</small></div>
+          <button class="toggle" id="wifiFw" role="switch" aria-checked="false" aria-label="Firmware terbaru" onclick="flip(this)"></button>
+        </div>
+        <button class="btn" style="margin-top:18px" onclick="testWifi()">▶ Uji Keamanan Router</button>
+      </div>
+      <div class="card">
+        <h3>Hasil Pengujian</h3>
+        <div class="meter-label"><span>Skor keamanan</span><span id="wifiScore">—</span></div>
+        <div class="meter"><i id="wifiMeter"></i></div>
+        <div class="terminal" id="wifiTerm"><span class="dim">Tekan Uji Keamanan Router untuk melihat seberapa mudah router ini dibobol.</span></div>
+        <div class="result" id="wifiResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VPN -->
+  <div class="sim" id="sim-vpn">
+    <div class="scenario">
+      <div class="who">📟 SKENARIO: KAFE DEPAN SEKOLAH</div>
+      <p>Kamu harus login e-learning dan mengirim tugas dari Wi-Fi kafe yang gratis dan terbuka. Di meja sebelah ada orang asing dengan laptop — entah sedang apa. Atur perlindunganmu, lalu kirim datanya.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Pengaturan Koneksi</h3>
+        <div class="switchrow">
+          <div><b>VPN menyala</b><small>Data dibungkus terowongan terenkripsi</small></div>
+          <button class="toggle" id="vpnOn" role="switch" aria-checked="false" aria-label="VPN menyala" onclick="flip(this)"></button>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label for="vpnProto">Protokol VPN</label>
+          <select id="vpnProto">
+            <option value="pptp" selected>PPTP (jadul, sejak 1999)</option>
+            <option value="openvpn">OpenVPN</option>
+            <option value="wireguard">WireGuard</option>
+          </select>
+        </div>
+        <div class="switchrow">
+          <div><b>Kill switch</b><small>Internet diputus otomatis jika VPN putus di tengah jalan</small></div>
+          <button class="toggle" id="vpnKill" role="switch" aria-checked="false" aria-label="Kill switch" onclick="flip(this)"></button>
+        </div>
+        <div class="switchrow">
+          <div><b>Periksa nama Wi-Fi ke kasir</b><small>Pastikan bukan Wi-Fi palsu “Kafe_Free” buatan penyerang</small></div>
+          <button class="toggle" id="vpnCheck" role="switch" aria-checked="false" aria-label="Periksa nama Wi-Fi ke kasir" onclick="flip(this)"></button>
+        </div>
+        <button class="btn" style="margin-top:18px" onclick="testVpn()">▶ Kirim Data ke E-Learning</button>
+      </div>
+      <div class="card">
+        <h3>Yang Terlihat Pengintip</h3>
+        <div class="terminal" id="vpnTerm"><span class="dim">Tekan Kirim Data untuk melihat apa yang tertangkap alat penyadap di Wi-Fi kafe ini.</span></div>
+        <div class="result" id="vpnResult"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LATIHAN -->
+<section class="page" id="page-latihan">
+  <div class="kicker">Latihan</div>
+  <h2>Keputusan Cepat Admin Jaringan</h2>
+  <p class="sub">Delapan situasi nyata. Klik jawabanmu — penjelasan langsung muncul. Target: minimal 6 benar.</p>
+  <div id="latihanList"></div>
+  <div class="card bigscore" id="latihanScore" style="display:none">
+    <div class="num" id="latihanNum">0/8</div>
+    <p id="latihanMsg" style="color:var(--muted)"></p>
+    <button class="btn" onclick="goPage('kuis')">Lanjut ke Kuis →</button>
+  </div>
+</section>
+
+<!-- KUIS -->
+<section class="page" id="page-kuis">
+  <div class="kicker">Kuis</div>
+  <h2>Kuis Firewall, Wi-Fi &amp; VPN</h2>
+  <p class="sub">10 soal pilihan ganda. Nilai tuntas: <b>70</b>. Kerjakan sendiri dulu, baru diskusikan dengan teman sebangkumu.</p>
+  <div class="card">
+    <div class="field" style="margin:0">
+      <label for="studentName">Nama kamu (untuk kartu hasil)</label>
+      <input type="text" id="studentName" placeholder="Contoh: Sinta — X RPL 1" autocomplete="off">
+    </div>
+  </div>
+  <div id="kuisList"></div>
+  <div class="card bigscore" id="kuisScore" style="display:none">
+    <div class="num" id="kuisNum">0</div>
+    <p id="kuisMsg" style="color:var(--muted)"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="copyResult()">📋 Salin Hasil untuk Guru</button>
+      <button class="btn secondary" onclick="resetKuis()">↺ Ulangi Kuis</button>
+    </div>
+    <p id="copyMsg" style="color:var(--lime);font-weight:700"></p>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section class="page" id="page-checklist">
+  <div class="kicker">Daftar Periksa</div>
+  <h2>Checklist Jaringan Aman</h2>
+  <p class="sub">Tempel di dinding lab atau simpan di buku catatanmu. Periksa satu per satu setiap kali memasang jaringan baru.</p>
+  <div class="grid2">
+    <div>
+      <h3 style="color:var(--navy)">🧱 Firewall</h3>
+      <ul class="checklist">
+        <li><b>Default deny</b> — semua port tertutup kecuali yang memang dibutuhkan.</li>
+        <li>Website dibuka lewat <b>HTTPS (443)</b>; HTTP dialihkan, bukan dibiarkan.</li>
+        <li><b>SSH/RDP tidak terbuka</b> ke internet umum — pakai VPN atau batasi IP.</li>
+        <li>Aturan lama yang sudah tidak dipakai <b>dihapus</b>, bukan ditumpuk.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--navy)">📶 Wi-Fi</h3>
+      <ul class="checklist">
+        <li>Enkripsi <b>WPA3</b> (atau WPA2 bila perangkat lama), WEP dimatikan.</li>
+        <li>Kata sandi <b>panjang &amp; unik</b>, bukan tanggal lahir atau nama sekolah.</li>
+        <li><b>WPS mati</b>, SSID &amp; kata sandi admin router diganti dari bawaan.</li>
+        <li><b>Jaringan tamu terpisah</b> dan firmware router selalu terbaru.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--navy)">🔐 VPN &amp; Wi-Fi Publik</h3>
+      <ul class="checklist">
+        <li>Di Wi-Fi publik, nyalakan <b>VPN (WireGuard/OpenVPN)</b> sebelum login apa pun.</li>
+        <li>Aktifkan <b>kill switch</b> agar data tidak bocor saat VPN putus.</li>
+        <li>Pastikan nama Wi-Fi <b>asli dari kasir/petugas</b>, waspada Wi-Fi kembar palsu.</li>
+        <li>Tetap periksa <b>gembok HTTPS</b> di browser — VPN bukan penggantinya.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="color:var(--navy)">🧠 Kebiasaan Admin</h3>
+      <ul class="checklist">
+        <li><b>Catat setiap perubahan</b> aturan &amp; setelan, lengkap dengan alasannya.</li>
+        <li>Uji setelah mengubah — jangan sampai layanan penting ikut tertutup.</li>
+        <li>Periksa <b>log</b> secara berkala; percobaan login berulang itu tanda bahaya.</li>
+        <li>Prinsipnya: <b>seperlunya saja</b> — akses seminimal mungkin, seaman mungkin.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout good">Refleksi: dari tiga misi tadi, setelan mana yang paling sering dilupakan orang di rumah? Diskusikan dengan kelompokmu, lalu tulis satu janji perubahan untuk Wi-Fi di rumahmu.</div>
+</section>
+
+<footer>Lab Keamanan Jaringan — Firewall · Wi-Fi · VPN · Kelas X SMK<br>Semua nama, alamat, dan data dalam lab ini fiktif untuk keperluan pembelajaran.</footer>
+</div>
+
+<script>
+var missionsDone = {fw:false, wifi:false, vpn:false};
+
+function goPage(id){
+  var pages = document.querySelectorAll('section.page');
+  for(var i=0;i<pages.length;i++) pages[i].classList.toggle('active', pages[i].id === 'page-'+id);
+  var btns = document.querySelectorAll('.navbtn');
+  for(var j=0;j<btns.length;j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-page') === id);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+var navBtns = document.querySelectorAll('.navbtn');
+for(var n=0;n<navBtns.length;n++){
+  navBtns[n].addEventListener('click', function(){ goPage(this.getAttribute('data-page')); });
+}
+function openSim(id){
+  goPage('simulasi');
+  var sims = document.querySelectorAll('.sim');
+  for(var i=0;i<sims.length;i++) sims[i].classList.toggle('active', sims[i].id === 'sim-'+id);
+  var tabs = document.querySelectorAll('.subtab');
+  for(var j=0;j<tabs.length;j++) tabs[j].classList.toggle('active', tabs[j].getAttribute('data-sim') === id);
+}
+function flip(el){
+  el.setAttribute('aria-checked', el.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+}
+function isOn(id){ return document.getElementById(id).getAttribute('aria-checked') === 'true'; }
+function markDone(id, score){
+  missionsDone[id] = true;
+  var st = document.getElementById('st-'+id);
+  st.textContent = '✓ Selesai · Skor ' + score;
+  document.getElementById('mission-'+id).classList.add('done');
+  var count = (missionsDone.fw?1:0) + (missionsDone.wifi?1:0) + (missionsDone.vpn?1:0);
+  document.getElementById('scorePill').textContent = 'Misi selesai: ' + count + '/3';
+}
+function showResult(el, score, goodMsg, midMsg, badMsg){
+  el.className = 'result show ' + (score >= 85 ? 'good' : score >= 55 ? 'mid' : 'bad');
+  el.textContent = (score >= 85 ? goodMsg : score >= 55 ? midMsg : badMsg) + '  (Skor: ' + score + '/100)';
+}
+
+/* ---------- MISI 1: FIREWALL ---------- */
+var fwData = [
+  {port:'443', name:'HTTPS masuk', desc:'Siswa & guru membuka website dan e-learning sekolah dari rumah.', correct:'allow',
+   ok:'Website sekolah bisa dibuka dari mana saja, terenkripsi. ✓',
+   bad:'Website sekolah ikut tertutup — siswa tidak bisa membuka e-learning dari rumah!'},
+  {port:'80', name:'HTTP masuk', desc:'Website versi lama tanpa enkripsi. Semua data lewat sebagai teks polos.', correct:'block',
+   ok:'HTTP ditutup, pengunjung dipaksa lewat HTTPS yang aman. ✓',
+   bad:'Data lewat HTTP bisa diintip dan diubah di tengah jalan.'},
+  {port:'22', name:'SSH dari internet', desc:'Pintu remote server. Semalam ada 4.000 percobaan login dari luar negeri.', correct:'block',
+   ok:'Serangan tebak kata sandi SSH berhenti total. Admin tetap bisa masuk lewat VPN. ✓',
+   bad:'Bot dari seluruh dunia terus menebak kata sandi servermu, 24 jam nonstop!'},
+  {port:'3389', name:'RDP dari internet', desc:'Remote desktop Windows. Target favorit ransomware.', correct:'block',
+   ok:'Pintu favorit ransomware tertutup rapat. ✓',
+   bad:'RDP terbuka adalah jalan masuk klasik ransomware ke server sekolah.'},
+  {port:'53', name:'DNS keluar', desc:'Server perlu menerjemahkan nama domain agar bisa update & mengirim email.', correct:'allow',
+   ok:'Server bisa mencari alamat domain dan memperbarui diri. ✓',
+   bad:'Server buta alamat — update gagal, email tidak terkirim.'},
+  {port:'27015', name:'Port game online', desc:'Tidak ada layanan sekolah di port ini. Ada siswa yang minta dibuka “buat main bareng”.', correct:'block',
+   ok:'Port tak terpakai ditutup. Prinsipnya: seperlunya saja. ✓',
+   bad:'Port terbuka tanpa keperluan = pintu tambahan untuk penyerang, tanpa manfaat.'}
+];
+var fwState = [];
+function renderFirewall(){
+  var html = '';
+  for(var i=0;i<fwData.length;i++){
+    var r = fwData[i];
+    html += '<div class="rule"><div class="rule-info"><b>Port <span class="port">' + r.port + '</span> · ' + r.name + '</b><small>' + r.desc + '</small></div>' +
+      '<div class="seg" role="group" aria-label="Aturan port ' + r.port + '">' +
+      '<button class="' + (fwState[i]==='allow'?'on-allow':'') + '" onclick="setRule(' + i + ',\'allow\')">Izinkan</button>' +
+      '<button class="' + (fwState[i]==='block'?'on-block':'') + '" onclick="setRule(' + i + ',\'block\')">Blokir</button>' +
+      '</div></div>';
+  }
+  document.getElementById('fwRules').innerHTML = html;
+}
+function setRule(i, val){ fwState[i] = val; renderFirewall(); }
+function resetFirewall(){
+  fwState = ['allow','allow','allow','allow','allow','allow'];
+  renderFirewall();
+  document.getElementById('fwTerm').innerHTML = '<span class="dim">Kondisi dikembalikan: semua port terbuka. Atur ulang, lalu uji lagi.</span>';
+  document.getElementById('fwResult').className = 'result';
+}
+function testFirewall(){
+  var lines = ['<span class="dim">$ menjalankan uji serangan & layanan…</span>'];
+  var correct = 0;
+  for(var i=0;i<fwData.length;i++){
+    var r = fwData[i], good = fwState[i] === r.correct;
+    if(good) correct++;
+    lines.push((good ? '<span class="ok">[AMAN]  </span>' : '<span class="bad">[BAHAYA]</span>') +
+      ' Port ' + r.port + ' ' + r.name + ' → ' + (good ? r.ok : r.bad));
+  }
+  var score = Math.round(correct / fwData.length * 100);
+  lines.push('<span class="dim">Hasil: ' + correct + ' dari ' + fwData.length + ' aturan tepat.</span>');
+  document.getElementById('fwTerm').innerHTML = lines.join('\n');
+  showResult(document.getElementById('fwResult'), score,
+    '🏆 Gerbang sekolah terjaga! Layanan penting jalan, pintu berbahaya tertutup.',
+    '⚠️ Sudah lebih aman, tapi masih ada celah. Baca baris [BAHAYA] dan perbaiki.',
+    '🚨 Server sekolah masih terbuka lebar. Perhatikan tiap port: memang dibutuhkan, atau tidak?');
+  if(score >= 85) markDone('fw', score);
+}
+resetFirewall();
+
+/* ---------- MISI 2: WI-FI ---------- */
+function testWifi(){
+  var enc = document.getElementById('wifiEnc').value;
+  var pass = document.getElementById('wifiPass').value;
+  var ssid = document.getElementById('wifiSsid').value;
+  var lines = ['<span class="dim">$ memindai router lab dari luar pagar sekolah…</span>'];
+  var score = 0;
+  if(enc === 'wpa3'){ score += 30; lines.push('<span class="ok">[AMAN]  </span> WPA3 — enkripsi terkuat saat ini, tahan tebak kata sandi offline.'); }
+  else if(enc === 'wpa2'){ score += 22; lines.push('<span class="ok">[CUKUP] </span> WPA2 — masih layak, tapi WPA3 lebih kuat bila perangkat mendukung.'); }
+  else if(enc === 'wep'){ score += 4; lines.push('<span class="bad">[BAHAYA]</span> WEP bisa dibobol dalam hitungan menit dengan alat gratis.'); }
+  else { lines.push('<span class="bad">[BAHAYA]</span> Wi-Fi terbuka — siapa pun dalam jangkauan langsung ikut masuk jaringan.'); }
+
+  if(pass === 'strong'){ score += 25; lines.push('<span class="ok">[AMAN]  </span> Kata sandi panjang & unik — butuh waktu sangat lama untuk ditebak.'); }
+  else if(pass === 'mid'){ score += 12; lines.push('<span class="bad">[LEMAH] </span> Kata sandi mudah ditebak dari nama sekolah + tahun.'); }
+  else { lines.push('<span class="bad">[BAHAYA]</span> “12345678” adalah tebakan pertama setiap penyerang.'); }
+
+  if(ssid === 'custom'){ score += 10; lines.push('<span class="ok">[AMAN]  </span> SSID diganti — merek & model router tidak lagi diumumkan ke publik.'); }
+  else if(ssid === 'hidden'){ score += 4; lines.push('<span class="bad">[LEMAH] </span> SSID disembunyikan hanya menyulitkan pengguna sah; alat pemindai tetap melihatnya.'); }
+  else { lines.push('<span class="bad">[LEMAH] </span> SSID bawaan membocorkan merek router — penyerang tahu celah bawaannya.'); }
+
+  if(!isOn('wifiWps')){ score += 15; lines.push('<span class="ok">[AMAN]  </span> WPS mati — celah PIN 8 digit tertutup.'); }
+  else { lines.push('<span class="bad">[BAHAYA]</span> WPS aktif — PIN-nya bisa ditebak paksa, kata sandi sekuat apa pun jadi percuma.'); }
+
+  if(isOn('wifiGuest')){ score += 10; lines.push('<span class="ok">[AMAN]  </span> Jaringan tamu terpisah — tamu tidak bisa menjangkau PC lab & printer.'); }
+  else { lines.push('<span class="bad">[LEMAH] </span> Tanpa jaringan tamu, semua yang tersambung bisa melihat perangkat lab.'); }
+
+  if(isOn('wifiFw')){ score += 10; lines.push('<span class="ok">[AMAN]  </span> Firmware terbaru — celah keamanan yang sudah diketahui tertambal.'); }
+  else { lines.push('<span class="bad">[LEMAH] </span> Firmware lama menyimpan celah yang sudah dipublikasikan.'); }
+
+  var meter = document.getElementById('wifiMeter');
+  meter.style.width = score + '%';
+  meter.style.background = score >= 85 ? 'var(--lime)' : score >= 55 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('wifiScore').textContent = score + '/100';
+  document.getElementById('wifiTerm').innerHTML = lines.join('\n');
+  showResult(document.getElementById('wifiResult'), score,
+    '🏆 Router lab aman! Tetangga sebelah hanya bisa melihat namanya saja.',
+    '⚠️ Lumayan, tapi masih ada yang bisa dimanfaatkan penyerang. Perbaiki baris merahnya.',
+    '🚨 Router ini gampang sekali dibobol. Mulai dari enkripsi & kata sandi dulu.');
+  if(score >= 85) markDone('wifi', score);
+}
+
+/* ---------- MISI 3: VPN ---------- */
+function testVpn(){
+  var on = isOn('vpnOn'), proto = document.getElementById('vpnProto').value;
+  var kill = isOn('vpnKill'), check = isOn('vpnCheck');
+  var lines = ['<span class="dim">$ alat penyadap di Wi-Fi kafe menangkap lalu lintasmu…</span>'];
+  var score = 0;
+  if(!check){
+    lines.push('<span class="bad">[BAHAYA]</span> Kamu belum memastikan nama Wi-Fi ke kasir — bisa saja ini Wi-Fi kembar palsu buatan penyerang (“evil twin”).');
+  } else {
+    score += 15;
+    lines.push('<span class="ok">[AMAN]  </span> Nama Wi-Fi terkonfirmasi asli dari kasir. Bukan kembaran palsu.');
+  }
+  if(!on){
+    lines.push('<span class="bad">[TERLIHAT]</span> Tujuan: e-learning.sekolah.sch.id');
+    lines.push('<span class="bad">[TERLIHAT]</span> Aktivitas: login, unduh materi, kirim tugas — jam & durasinya tercatat.');
+    lines.push('<span class="dim">Catatan: isi halaman HTTPS tetap terenkripsi, tapi tujuan & pola aktivitasmu terbuka, dan situs HTTP bisa diintip penuh.</span>');
+  } else if(proto === 'pptp'){
+    score += 25;
+    lines.push('<span class="bad">[LEMAH] </span> VPN menyala, tapi PPTP enkripsinya sudah bisa dipecahkan sejak lama.');
+    lines.push('<span class="dim">Pengintip melihat: koneksi ke server VPN… yang isinya masih bisa dibongkar.</span>');
+  } else {
+    score += 55;
+    lines.push('<span class="ok">[AMAN]  </span> ' + (proto === 'wireguard' ? 'WireGuard' : 'OpenVPN') + ' aktif — data terbungkus terowongan terenkripsi.');
+    lines.push('<span class="dim">Pengintip hanya melihat: aliran data acak ke satu server VPN. Tujuan & isi tidak terbaca.</span>');
+  }
+  if(on && kill){ score += 15; lines.push('<span class="ok">[AMAN]  </span> Kill switch siap — jika VPN putus, internet ikut diputus, tidak ada data bocor.'); }
+  else if(on){ lines.push('<span class="bad">[LEMAH] </span> Tanpa kill switch, VPN yang putus diam-diam membuat datamu lewat jalur terbuka.'); }
+  if(on && proto !== 'pptp' && kill && check) score = 100;
+  document.getElementById('vpnTerm').innerHTML = lines.join('\n');
+  showResult(document.getElementById('vpnResult'), score,
+    '🏆 Koneksi kafe seaman di lab sekolah. Pengintip pulang dengan tangan kosong.',
+    '⚠️ Sebagian terlindungi, sebagian masih bocor. Baca baris merahnya.',
+    '🚨 Datamu terbuka di Wi-Fi publik. Nyalakan VPN modern sebelum login apa pun.');
+  if(score >= 85) markDone('vpn', score);
+}
+
+/* ---------- LATIHAN ---------- */
+var latihan = [
+  {q:'Temanmu minta port game dibuka di firewall sekolah “biar bisa main bareng”. Keputusanmu?',
+   opts:['Buka saja, kan cuma game','Tolak — port dibuka hanya untuk layanan yang dibutuhkan sekolah'],
+   a:1, why:'Setiap port terbuka adalah pintu tambahan. Prinsip admin: seperlunya saja (least privilege).'},
+  {q:'Wi-Fi rumah masih memakai kata sandi bawaan yang tercetak di stiker router. Tindakan pertama?',
+   opts:['Ganti dengan kata sandi panjang & unik','Sembunyikan nama Wi-Fi-nya saja'],
+   a:0, why:'Kata sandi bawaan banyak yang bisa ditebak dari pola nomor seri. Menyembunyikan SSID bukan pengaman sungguhan.'},
+  {q:'Di bandara ada Wi-Fi gratis tanpa kata sandi, kamu harus membuka email penting. Pilihan teraman?',
+   opts:['Langsung login, yang penting cepat','Nyalakan VPN dulu, baru login'],
+   a:1, why:'Wi-Fi terbuka memudahkan penyadapan dan Wi-Fi palsu. VPN membungkus datamu dalam terowongan terenkripsi.'},
+  {q:'Admin perlu mengakses server sekolah dari rumah. Cara paling aman?',
+   opts:['Buka SSH (port 22) ke internet umum','Masuk lewat VPN, lalu SSH dari dalam jaringan'],
+   a:1, why:'SSH terbuka akan ditebak bot 24 jam. VPN membatasi siapa yang bisa menjangkau pintu remote itu.'},
+  {q:'Router baru hanya mendukung WEP dan WPA2. Kamu pilih?',
+   opts:['WPA2 dengan kata sandi panjang','WEP, yang penting ada kata sandinya'],
+   a:0, why:'WEP bisa dibobol dalam hitungan menit. WPA2 + kata sandi panjang jauh lebih kuat.'},
+  {q:'VPN gratis tidak jelas asal-usulnya menawarkan “internet gratis tanpa batas”. Sikapmu?',
+   opts:['Pakai saja, gratis itu baik','Waspada — penyedia VPN bisa melihat lalu lintasmu; pilih yang tepercaya'],
+   a:1, why:'VPN memindahkan kepercayaan ke penyedianya. Yang tidak jelas bisa mencatat bahkan menjual data penggunanya.'},
+  {q:'Tamu sekolah butuh internet, tapi tidak boleh mengakses printer & file lab. Solusinya?',
+   opts:['Berikan kata sandi Wi-Fi utama','Buat jaringan tamu (guest) yang terpisah'],
+   a:1, why:'Jaringan tamu memberi internet tanpa akses ke perangkat internal — tamu terlayani, lab tetap aman.'},
+  {q:'Setelah mengubah aturan firewall, website sekolah tiba-tiba tidak bisa dibuka. Langkah pertamamu?',
+   opts:['Matikan firewall sekalian','Periksa aturan port 443 dan catatan perubahan terakhir'],
+   a:1, why:'Jangan mematikan penjaga gerbang. Periksa aturan yang baru diubah — kemungkinan port 443 ikut tertutup.'}
+];
+var latihanAnswered = 0, latihanCorrect = 0;
+function renderLatihan(){
+  var html = '';
+  for(var i=0;i<latihan.length;i++){
+    html += '<div class="qcard"><div class="no">SITUASI ' + (i+1) + ' / ' + latihan.length + '</div><h3>' + latihan[i].q + '</h3><div class="opts">';
+    for(var j=0;j<latihan[i].opts.length;j++){
+      html += '<button class="opt" id="lat-' + i + '-' + j + '" onclick="answerLatihan(' + i + ',' + j + ')">' + latihan[i].opts[j] + '</button>';
+    }
+    html += '</div><div class="explain" id="lat-exp-' + i + '"></div></div>';
+  }
+  document.getElementById('latihanList').innerHTML = html;
+}
+function answerLatihan(i, j){
+  var item = latihan[i];
+  for(var k=0;k<item.opts.length;k++){
+    var btn = document.getElementById('lat-' + i + '-' + k);
+    btn.disabled = true;
+    if(k === item.a) btn.classList.add('correct');
+    else if(k === j) btn.classList.add('wrong');
+  }
+  var exp = document.getElementById('lat-exp-' + i);
+  exp.textContent = (j === item.a ? '✅ Tepat! ' : '❌ Kurang tepat. ') + item.why;
+  exp.classList.add('show');
+  latihanAnswered++;
+  if(j === item.a) latihanCorrect++;
+  if(latihanAnswered === latihan.length){
+    document.getElementById('latihanScore').style.display = 'block';
+    document.getElementById('latihanNum').textContent = latihanCorrect + '/' + latihan.length;
+    document.getElementById('latihanMsg').textContent = latihanCorrect >= 6
+      ? 'Keputusanmu seperti admin jaringan sungguhan. Lanjut ke kuis!'
+      : 'Tidak apa-apa — baca lagi penjelasannya, lalu coba kuisnya.';
+    document.getElementById('latihanScore').scrollIntoView({behavior:'smooth'});
+  }
+}
+renderLatihan();
+
+/* ---------- KUIS ---------- */
+var kuis = [
+  {q:'Apa tugas utama firewall?', opts:['Mempercepat internet','Menyaring lalu lintas jaringan berdasarkan aturan','Menyimpan kata sandi Wi-Fi','Menghubungkan HP ke printer'], a:1,
+   why:'Firewall memeriksa paket data dan memutuskan boleh lewat atau diblokir sesuai aturan.'},
+  {q:'Prinsip “default deny” artinya…', opts:['Semua dibuka, yang berbahaya saja ditutup','Semua ditolak, kecuali yang jelas diizinkan','Firewall dimatikan saat malam','Hanya guru yang boleh internetan'], a:1,
+   why:'Default deny adalah sikap paling aman: tutup dulu, buka seperlunya.'},
+  {q:'Port 443 digunakan untuk…', opts:['Telnet','RDP','HTTPS','DNS'], a:2,
+   why:'443 adalah port HTTPS — website terenkripsi yang aman dibuka dari internet.'},
+  {q:'Mengapa SSH (22) dan RDP (3389) berbahaya bila dibuka ke internet umum?',
+   opts:['Membuat internet lambat','Ditebak bot & jadi jalan masuk ransomware','Menghabiskan kuota','Tidak berbahaya sama sekali'], a:1,
+   why:'Keduanya pintu remote yang terus-menerus diserang otomatis dari seluruh dunia.'},
+  {q:'Enkripsi Wi-Fi terkuat saat ini adalah…', opts:['WEP','Terbuka tanpa kata sandi','WPA3','Hidden SSID'], a:2,
+   why:'WPA3 adalah standar terbaru dan terkuat. WEP sudah usang, hidden SSID bukan enkripsi.'},
+  {q:'Mengapa WPS sebaiknya dimatikan?', opts:['Membuat sinyal lemah','PIN 8 digitnya bisa ditebak paksa untuk membobol Wi-Fi','Menghabiskan listrik','Tidak ada alasan'], a:1,
+   why:'Celah WPS membuat kata sandi sekuat apa pun bisa dilewati lewat tebakan PIN.'},
+  {q:'Kata sandi Wi-Fi yang paling kuat adalah…', opts:['12345678','namasekolah2026','Kucing-Oren#Makan!3Ikan','password'], a:2,
+   why:'Panjang, unik, dan tidak berhubungan dengan data yang mudah ditebak.'},
+  {q:'Apa yang dilakukan VPN di Wi-Fi publik?', opts:['Menambah kecepatan Wi-Fi','Membungkus data dalam terowongan terenkripsi ke server VPN','Menghapus semua virus','Mengganti kata sandi Wi-Fi'], a:1,
+   why:'Pengintip di jaringan lokal hanya melihat data acak menuju server VPN.'},
+  {q:'Protokol VPN yang sudah usang dan tidak aman adalah…', opts:['WireGuard','OpenVPN','PPTP','IKEv2'], a:2,
+   why:'PPTP dari tahun 1999 enkripsinya sudah bisa dipecahkan.'},
+  {q:'Fungsi kill switch pada VPN adalah…', opts:['Mematikan HP otomatis','Memutus internet bila VPN putus agar data tidak bocor','Menambah sinyal','Menghapus riwayat browser'], a:1,
+   why:'Tanpa kill switch, VPN yang putus diam-diam membuat data lewat jalur terbuka.'}
+];
+var kuisAnswered = 0, kuisCorrect = 0;
+function renderKuis(){
+  var html = '';
+  for(var i=0;i<kuis.length;i++){
+    html += '<div class="qcard"><div class="no">SOAL ' + (i+1) + ' / ' + kuis.length + '</div><h3>' + kuis[i].q + '</h3><div class="opts">';
+    for(var j=0;j<kuis[i].opts.length;j++){
+      html += '<button class="opt" id="kuis-' + i + '-' + j + '" onclick="answerKuis(' + i + ',' + j + ')">' + 'ABCD'[j] + '. ' + kuis[i].opts[j] + '</button>';
+    }
+    html += '</div><div class="explain" id="kuis-exp-' + i + '"></div></div>';
+  }
+  document.getElementById('kuisList').innerHTML = html;
+}
+function answerKuis(i, j){
+  var item = kuis[i];
+  for(var k=0;k<item.opts.length;k++){
+    var btn = document.getElementById('kuis-' + i + '-' + k);
+    btn.disabled = true;
+    if(k === item.a) btn.classList.add('correct');
+    else if(k === j) btn.classList.add('wrong');
+  }
+  var exp = document.getElementById('kuis-exp-' + i);
+  exp.textContent = (j === item.a ? '✅ Benar! ' : '❌ Belum tepat. ') + item.why;
+  exp.classList.add('show');
+  kuisAnswered++;
+  if(j === item.a) kuisCorrect++;
+  if(kuisAnswered === kuis.length){
+    var score = kuisCorrect * 10;
+    document.getElementById('kuisScore').style.display = 'block';
+    document.getElementById('kuisNum').textContent = score;
+    document.getElementById('kuisMsg').textContent = score >= 70
+      ? '🎉 Tuntas! Kamu siap menjaga gerbang jaringan sekolah.'
+      : 'Belum tuntas (target 70). Ulangi misi simulasinya, lalu coba lagi — kamu bisa!';
+    document.getElementById('kuisScore').scrollIntoView({behavior:'smooth'});
+  }
+}
+function resetKuis(){
+  kuisAnswered = 0; kuisCorrect = 0;
+  document.getElementById('kuisScore').style.display = 'none';
+  document.getElementById('copyMsg').textContent = '';
+  renderKuis();
+  goPage('kuis');
+}
+function copyResult(){
+  var name = document.getElementById('studentName').value.trim() || '(tanpa nama)';
+  var count = (missionsDone.fw?1:0) + (missionsDone.wifi?1:0) + (missionsDone.vpn?1:0);
+  var text = 'Hasil Lab Keamanan Jaringan (Firewall, Wi-Fi, VPN)\n' +
+    'Nama: ' + name + '\n' +
+    'Misi simulasi selesai: ' + count + '/3\n' +
+    'Latihan keputusan: ' + latihanCorrect + '/' + latihan.length + '\n' +
+    'Nilai kuis: ' + (kuisCorrect * 10) + '/100';
+  var msg = document.getElementById('copyMsg');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      msg.textContent = '✓ Hasil tersalin — tempel ke WhatsApp / tugas kelasmu.';
+    }, function(){ msg.textContent = text; });
+  } else {
+    msg.textContent = text;
+  }
+}
+renderKuis();
+</script>
+</body>
+</html>
